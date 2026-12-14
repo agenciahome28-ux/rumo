@@ -196,7 +196,8 @@ $('#btn-finish').addEventListener('click', async () => {
   const a = buildActivity(t, engine);
   await store.saveActivity(a);
   await Tracker.clearSaved();
-  openDetail(a.id);
+  await openDetail(a.id);
+  toast('Atividade salva! Se quiser, dê um título e conte como foi.');
 });
 
 function buildActivity(t, engine, title) {
@@ -250,6 +251,8 @@ async function openDetail(id) {
   $('#d-type').textContent = f.TYPES[a.type]?.label || 'Atividade';
   $('#d-when').textContent = `${f.dateLong(a.start)} às ${f.timeShort(a.start)}`;
   $('#d-title').value = a.title;
+  $('#d-desc').value = a.description || '';
+  $('#d-desc').placeholder = `Como foi a ${(f.TYPES[a.type]?.label || 'atividade').toLowerCase()}?`;
 
   const items = [
     ['Distância', `${f.km(s.distance)} km`],
@@ -283,6 +286,12 @@ async function openDetail(id) {
   drawRoute(ctx, a.points, { x: 30, y: 30, w: c.width - 60, h: c.height - 60 }, { color: '#94DD36', width: 8 });
   go('detail');
 }
+
+$('#d-desc').addEventListener('change', async (e) => {
+  if (!current) return;
+  current.description = e.target.value.trim();
+  await store.saveActivity(current);
+});
 
 $('#d-title').addEventListener('change', async (e) => {
   if (!current) return;

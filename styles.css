@@ -104,6 +104,12 @@ button { cursor: pointer; }
   font-size: 26px; font-weight: 800; width: 100%; outline: none;
 }
 .title-input:focus { border-color: var(--accent); }
+.field-label { font-size: 13px; color: var(--muted); margin-bottom: -10px; }
+.desc-input {
+  background: var(--surface); border: 1px solid transparent; border-radius: 12px; padding: 12px 14px;
+  font: inherit; font-size: 16px; color: var(--text); resize: vertical; outline: none; width: 100%;
+}
+.desc-input:focus { border-color: var(--accent); }
 .route-preview { width: 100%; aspect-ratio: 9 / 5; background: var(--surface); border-radius: var(--radius); }
 .stats { display: grid; grid-template-columns: 1fr 1fr; gap: 22px 12px; text-align: center; padding: 8px 0; }
 .stats .v { font-size: 30px; font-weight: 800; font-variant-numeric: tabular-nums; margin-top: 4px; }

@@ -79,26 +79,85 @@ export const TEMPLATES = [
       { type: 'text', field: 'duration', x: 860, y: 1515, size: 64, weight: 800, shadow: true },
     ],
   },
+  // Foto com os dados em 4 posições diferentes.
   {
-    id: 'foto',
-    name: 'Foto',
+    id: 'foto-rodape',
+    name: 'Foto · rodapé',
     transparent: false,
     needsPhoto: true,
     layers: (a) => [
       { type: 'photo' },
       { type: 'gradient', y0: 1100, y1: 1920, from: 'rgba(0,0,0,0)', to: 'rgba(0,0,0,0.75)' },
-      { type: 'text', field: 'title', x: 70, y: 1420, size: 48, weight: 700, align: 'left', maxWidth: 940 },
-      { type: 'text', text: 'Distância', x: 70, y: 1500, size: 32, weight: 500, align: 'left', color: 'rgba(255,255,255,0.8)' },
-      { type: 'text', field: 'distance', x: 70, y: 1565, size: 58, weight: 800, align: 'left' },
-      { type: 'text', text: 'Elevação', x: 420, y: 1500, size: 32, weight: 500, align: 'left', color: 'rgba(255,255,255,0.8)' },
-      { type: 'text', field: 'elevGain', x: 420, y: 1565, size: 58, weight: 800, align: 'left' },
-      { type: 'text', text: thirdLabel(a), x: 700, y: 1500, size: 32, weight: 500, align: 'left', color: 'rgba(255,255,255,0.8)' },
-      { type: 'text', field: third(a), x: 700, y: 1565, size: 58, weight: 800, align: 'left' },
+      ...statsRow(a, 1420),
       { type: 'route', x: 880, y: 1260, w: 130, h: 130, color: ACCENT, width: 8 },
       { type: 'image', src: LOGO, x: 830, y: 1610, w: 180, h: 105 },
     ],
   },
+  {
+    id: 'foto-topo',
+    name: 'Foto · topo',
+    transparent: false,
+    needsPhoto: true,
+    layers: (a) => [
+      { type: 'photo' },
+      { type: 'gradient', y0: 0, y1: 820, from: 'rgba(0,0,0,0.75)', to: 'rgba(0,0,0,0)' },
+      { type: 'image', src: LOGO, x: 70, y: 260, w: 180, h: 105 },
+      { type: 'route', x: 880, y: 250, w: 130, h: 130, color: ACCENT, width: 8 },
+      ...statsRow(a, 470),
+    ],
+  },
+  {
+    id: 'foto-centro',
+    name: 'Foto · centro',
+    transparent: false,
+    needsPhoto: true,
+    layers: (a) => [
+      { type: 'photo' },
+      { type: 'box', x: 90, y: 700, w: 900, h: 520, r: 36, color: 'rgba(0,0,0,0.55)' },
+      { type: 'image', src: LOGO, x: 450, y: 735, w: 180, h: 105 },
+      { type: 'text', field: 'title', x: 540, y: 905, size: 42, weight: 700, maxWidth: 820 },
+      { type: 'text', text: 'Distância', x: 240, y: 1010, size: 30, weight: 500, color: 'rgba(255,255,255,0.8)' },
+      { type: 'text', field: 'distance', x: 240, y: 1075, size: 54, weight: 800 },
+      { type: 'text', text: 'Elevação', x: 540, y: 1010, size: 30, weight: 500, color: 'rgba(255,255,255,0.8)' },
+      { type: 'text', field: 'elevGain', x: 540, y: 1075, size: 54, weight: 800 },
+      { type: 'text', text: 'Tempo', x: 840, y: 1010, size: 30, weight: 500, color: 'rgba(255,255,255,0.8)' },
+      { type: 'text', field: 'duration', x: 840, y: 1075, size: 54, weight: 800 },
+      { type: 'text', text: `${thirdLabel(a)}: `, x: 540, y: 1160, size: 32, weight: 500, align: 'right', color: 'rgba(255,255,255,0.8)' },
+      { type: 'text', field: third(a), x: 540, y: 1160, size: 32, weight: 700, align: 'left' },
+    ],
+  },
+  {
+    id: 'foto-canto',
+    name: 'Foto · canto',
+    transparent: false,
+    needsPhoto: true,
+    layers: (a) => [
+      { type: 'photo' },
+      { type: 'gradient', y0: 1050, y1: 1920, from: 'rgba(0,0,0,0)', to: 'rgba(0,0,0,0.6)' },
+      { type: 'route', x: 70, y: 1050, w: 170, h: 170, color: ACCENT, width: 9, shadow: true },
+      { type: 'text', field: 'distance', x: 70, y: 1330, size: 92, weight: 800, align: 'left', shadow: true },
+      { type: 'text', field: 'duration', x: 70, y: 1400, size: 42, weight: 700, align: 'left', shadow: true },
+      { type: 'text', field: 'elevGain', x: 70, y: 1460, size: 42, weight: 700, align: 'left', shadow: true },
+      { type: 'text', field: third(a), x: 70, y: 1520, size: 42, weight: 700, align: 'left', shadow: true },
+      { type: 'image', src: LOGO, x: 70, y: 1545, w: 150, h: 87 },
+    ],
+  },
 ];
+
+// Título + linha com 3 números (usado nos modelos de foto).
+function statsRow(a, y) {
+  const label = { size: 32, weight: 500, align: 'left', color: 'rgba(255,255,255,0.8)' };
+  const value = { size: 58, weight: 800, align: 'left' };
+  return [
+    { type: 'text', field: 'title', x: 70, y, size: 48, weight: 700, align: 'left', maxWidth: 780 },
+    { type: 'text', text: 'Distância', x: 70, y: y + 80, ...label },
+    { type: 'text', field: 'distance', x: 70, y: y + 145, ...value },
+    { type: 'text', text: 'Elevação', x: 420, y: y + 80, ...label },
+    { type: 'text', field: 'elevGain', x: 420, y: y + 145, ...value },
+    { type: 'text', text: thirdLabel(a), x: 700, y: y + 80, ...label },
+    { type: 'text', field: third(a), x: 700, y: y + 145, ...value },
+  ];
+}
 
 const imgCache = new Map();
 function loadImage(src) {
@@ -201,6 +260,12 @@ export async function render(template, activity, { photo, canvas, scale = 1 } = 
       g.addColorStop(1, L.to);
       ctx.fillStyle = g;
       ctx.fillRect(0, L.y0, SIZE.w, L.y1 - L.y0);
+    } else if (L.type === 'box') {
+      ctx.fillStyle = L.color;
+      ctx.beginPath();
+      if (ctx.roundRect) ctx.roundRect(L.x, L.y, L.w, L.h, L.r || 0);
+      else ctx.rect(L.x, L.y, L.w, L.h);
+      ctx.fill();
     } else if (L.type === 'image') {
       const img = await loadImage(L.src);
       ctx.drawImage(img, L.x || 0, L.y || 0, L.w || SIZE.w, L.h || SIZE.h);

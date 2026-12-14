@@ -62,7 +62,7 @@ export function buildGpx(activity) {
   <trk>
     <name>${esc(activity.title)}</name>
     <type>${esc(activity.type)}</type>
-${segs.map(seg).join('\n')}
+${activity.description ? `    <desc>${esc(activity.description)}</desc>\n` : ''}${segs.map(seg).join('\n')}
   </trk>
 </gpx>
 `;

@@ -79,7 +79,10 @@
       <span></span>
     </header>
     <div class="detail-meta muted" id="d-when"></div>
-    <input id="d-title" class="title-input" maxlength="80" aria-label="Título da atividade">
+    <label class="field-label" for="d-title">Título</label>
+    <input id="d-title" class="title-input" maxlength="80">
+    <label class="field-label" for="d-desc">Descrição <span class="muted">(opcional)</span></label>
+    <textarea id="d-desc" class="desc-input" rows="3" maxlength="2000" placeholder="Como foi a pedalada?"></textarea>
     <canvas id="d-route" class="route-preview" width="900" height="500"></canvas>
     <div class="stats" id="d-stats"></div>
     <p class="notice" id="d-estimated" hidden></p>
