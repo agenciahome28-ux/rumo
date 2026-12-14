@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Rumo</title>
+  <meta name="description" content="Registre pedaladas e corridas e compartilhe o percurso nas suas fotos.">
+  <meta name="theme-color" content="#0E0F12">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Rumo">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/icon-192.png" type="image/png">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <!-- Início -->
+  <section id="home" class="screen active">
+    <header class="top">
+      <h1 class="brand">RUMO</h1>
+    </header>
+
+    <div class="start-card">
+      <div class="segmented" id="type-picker" role="radiogroup" aria-label="Tipo de atividade">
+        <button type="button" data-type="ride" aria-pressed="true">🚴 Pedalada</button>
+        <button type="button" data-type="run" aria-pressed="false">🏃 Corrida</button>
+        <button type="button" data-type="walk" aria-pressed="false">🚶 Caminhada</button>
+      </div>
+      <button type="button" id="btn-start" class="btn-start">Iniciar</button>
+      <label class="btn-ghost" for="gpx-input">Importar arquivo GPX</label>
+      <input type="file" id="gpx-input" accept=".gpx,application/gpx+xml,application/xml,text/xml" hidden>
+    </div>
+
+    <h2 class="section-title">Atividades</h2>
+    <ul id="history" class="history"></ul>
+    <p id="history-empty" class="muted center">Nenhuma atividade ainda. Bora pro primeiro rumo!</p>
+  </section>
+
+  <!-- Gravando -->
+  <section id="rec" class="screen">
+    <div class="rec-status" id="rec-status">Procurando GPS…</div>
+
+    <div class="rec-main">
+      <div class="label">Tempo de movimentação</div>
+      <div class="big" id="r-time">0:00</div>
+    </div>
+
+    <div class="rec-grid">
+      <div><div class="label">Distância (km)</div><div class="mid" id="r-dist">0,00</div></div>
+      <div><div class="label" id="r-speed-label">Velocidade (km/h)</div><div class="mid" id="r-speed">0,0</div></div>
+      <div><div class="label" id="r-avg-label">Média (km/h)</div><div class="mid" id="r-avg">0,0</div></div>
+      <div><div class="label">Elevação (m)</div><div class="mid" id="r-elev">0</div></div>
+    </div>
+
+    <div class="label center" id="r-elapsed">Tempo total 0:00</div>
+
+    <div class="rec-actions">
+      <button type="button" id="btn-pocket" class="btn-round" aria-label="Modo bolso">🌙</button>
+      <button type="button" id="btn-pause" class="btn-big">Pausar</button>
+      <button type="button" id="btn-finish" class="btn-round danger" aria-label="Finalizar">■</button>
+    </div>
+    <p class="muted center small">Mantenha o Rumo aberto e a tela ligada. Se sair do app, o trecho sem GPS é estimado.</p>
+  </section>
+
+  <!-- Modo bolso: tela preta para economizar bateria -->
+  <div id="pocket" class="pocket" hidden>
+    <div class="pocket-stats"><span id="p-dist">0,00 km</span> · <span id="p-time">0:00</span></div>
+    <div class="pocket-state" id="p-state"></div>
+    <div class="pocket-hint">Toque duas vezes para voltar</div>
+  </div>
+
+  <!-- Detalhe da atividade -->
+  <section id="detail" class="screen">
+    <header class="top">
+      <button type="button" class="btn-back" data-go="home" aria-label="Voltar">‹</button>
+      <span class="top-title" id="d-type">Pedalada</span>
+      <span></span>
+    </header>
+    <div class="detail-meta muted" id="d-when"></div>
+    <input id="d-title" class="title-input" maxlength="80" aria-label="Título da atividade">
+    <canvas id="d-route" class="route-preview" width="900" height="500"></canvas>
+    <div class="stats" id="d-stats"></div>
+    <p class="notice" id="d-estimated" hidden></p>
+    <button type="button" id="btn-share" class="btn-primary">Compartilhar</button>
+    <div class="row">
+      <button type="button" id="btn-gpx" class="btn-ghost">Exportar GPX</button>
+      <button type="button" id="btn-delete" class="btn-ghost danger-text">Excluir</button>
+    </div>
+  </section>
+
+  <!-- Compartilhar -->
+  <section id="share" class="screen">
+    <header class="top">
+      <button type="button" class="btn-back" data-go="detail" aria-label="Voltar">‹</button>
+      <span class="top-title">Compartilhar atividade</span>
+      <span></span>
+    </header>
+    <div class="carousel" id="carousel"></div>
+    <div class="dots" id="dots"></div>
+    <label class="btn-ghost" for="photo-input" id="photo-label">Escolher foto</label>
+    <input type="file" id="photo-input" accept="image/*" hidden>
+    <button type="button" id="btn-export" class="btn-primary">Salvar / Compartilhar imagem</button>
+    <p class="muted center small" id="share-hint"></p>
+  </section>
+
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+
+  <dialog id="dialog">
+    <form method="dialog">
+      <p id="dialog-text"></p>
+      <div class="dialog-actions" id="dialog-actions"></div>
+    </form>
+  </dialog>
+
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>
