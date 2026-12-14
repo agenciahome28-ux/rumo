@@ -1,12 +1,13 @@
 // Guarda o app no celular para funcionar sem internet.
 // Ao publicar uma nova versão, aumente o número abaixo.
-const VERSION = 'rumo-v3';
+const VERSION = 'rumo-v4';
 const FILES = [
   './',
   'index.html',
   'styles.css',
   'manifest.webmanifest',
   'js/app.js',
+  'js/analytics.js',
   'js/engine.js',
   'js/format.js',
   'js/gpx.js',

@@ -4,6 +4,7 @@ import { parseGpx, buildGpx } from './gpx.js';
 import * as store from './store.js';
 import * as f from './format.js';
 import { TEMPLATES, render, drawRoute } from './templates.js';
+import { track, flush } from './analytics.js';
 
 const $ = (s) => document.querySelector(s);
 
@@ -65,6 +66,7 @@ $('#type-picker').addEventListener('click', (e) => {
 $('#btn-start').addEventListener('click', async () => {
   tracker = makeTracker();
   await tracker.start(type);
+  track('atividade_iniciada', { tipo: type });
   enterRecording();
 });
 
@@ -196,6 +198,7 @@ $('#btn-finish').addEventListener('click', async () => {
   const a = buildActivity(t, engine);
   await store.saveActivity(a);
   await Tracker.clearSaved();
+  track('atividade_salva', usageData(a));
   await openDetail(a.id);
   toast('Atividade salva! Se quiser, dê um título e conte como foi.');
 });
@@ -235,6 +238,7 @@ $('#gpx-input').addEventListener('change', async (ev) => {
     if (engine.distance < 10) throw new Error('O percurso do arquivo está vazio ou muito curto.');
     const a = buildActivity(type, engine, name);
     await store.saveActivity(a);
+    track('gpx_importado', usageData(a));
     openDetail(a.id);
   } catch (err) {
     toast(err.message || 'Não foi possível ler o arquivo.');
@@ -315,6 +319,7 @@ $('#btn-delete').addEventListener('click', async () => {
 $('#btn-gpx').addEventListener('click', () => {
   const blob = new Blob([buildGpx(current)], { type: 'application/gpx+xml' });
   shareOrDownload(blob, `${slug(current.title)}.gpx`);
+  track('gpx_exportado', { tipo: current.type });
 });
 
 // ---------- compartilhar ----------
@@ -403,6 +408,7 @@ $('#btn-export').addEventListener('click', async () => {
   const c = await render(t, current, { photo, scale: 1 });
   const blob = await new Promise((r) => c.toBlob(r, 'image/png'));
   shareOrDownload(blob, `rumo-${slug(current.title)}-${t.id}.png`);
+  track('imagem_compartilhada', { modelo: t.id, tipo: current.type });
 });
 
 async function shareOrDownload(blob, filename) {
@@ -425,6 +431,13 @@ async function shareOrDownload(blob, filename) {
   setTimeout(() => URL.revokeObjectURL(url), 10000);
 }
 
+// Só números gerais para o contador de uso (nada de local, título ou percurso).
+const usageData = (a) => ({
+  tipo: a.type,
+  km: Math.round(a.summary.distance / 100) / 10,
+  minutos: Math.round(a.summary.movingMs / 60000),
+});
+
 // ---------- inicialização ----------
 async function init() {
   if ('serviceWorker' in navigator && location.protocol !== 'file:') {
@@ -432,6 +445,8 @@ async function init() {
   }
   if (navigator.storage?.persist) navigator.storage.persist().catch(() => {});
   await refreshHistory();
+  track('app_aberto', { instalado: matchMedia('(display-mode: standalone)').matches || navigator.standalone === true });
+  flush();
 
   // Retoma uma gravação que estava em andamento (app fechado ou recarregado).
   const saved = await Tracker.pending();
