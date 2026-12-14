@@ -71,4 +71,4 @@ própria, salve o PNG da parte fixa em `templates/` e use uma camada
 `{ type: 'image', src: 'templates/arquivo.png' }`, posicionando os números com
 camadas `text` (campo `field`) e o percurso com uma camada `route`.
 
-A identidade visual atual (cores, ícone, fonte) é provisória.
+Identidade visual: logomarca em `brand/final/` (versão para fundo claro e versão branca para fundo escuro), verde da marca `#94DD36`.

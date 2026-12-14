@@ -20,7 +20,8 @@ export const SIZE = { w: 1080, h: 1920 };
 
 const FONT = '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif';
 const WHITE = '#FFFFFF';
-const ACCENT = '#F2A93B'; // cor provisória — será trocada pela identidade do Rumo
+const ACCENT = '#94DD36'; // verde da marca Rumo
+const LOGO = 'brand/final/logo-branco.png'; // 677 × 394
 const SHADOW = 'rgba(0,0,0,0.45)';
 
 export function fieldValue(field, a) {
@@ -60,7 +61,7 @@ export const TEMPLATES = [
       { type: 'text', text: 'Tempo', x: 540, y: 970, size: 46, weight: 600, shadow: true },
       { type: 'text', field: 'duration', x: 540, y: 1080, size: 120, weight: 800, shadow: true },
       { type: 'route', x: 390, y: 1150, w: 300, h: 300, color: ACCENT, width: 12, shadow: true },
-      { type: 'text', text: 'RUMO', x: 540, y: 1560, size: 64, weight: 900, letterSpacing: 10, shadow: true },
+      { type: 'image', src: LOGO, x: 400, y: 1480, w: 280, h: 163 },
     ],
   },
   {
@@ -69,7 +70,7 @@ export const TEMPLATES = [
     transparent: true,
     layers: (a) => [
       { type: 'route', x: 190, y: 300, w: 700, h: 900, color: ACCENT, width: 16, shadow: true },
-      { type: 'text', text: 'RUMO', x: 540, y: 1330, size: 64, weight: 900, letterSpacing: 10, shadow: true },
+      { type: 'image', src: LOGO, x: 420, y: 1230, w: 240, h: 140 },
       { type: 'text', text: 'Distância', x: 220, y: 1440, size: 38, weight: 600, shadow: true },
       { type: 'text', field: 'distance', x: 220, y: 1515, size: 64, weight: 800, shadow: true },
       { type: 'text', text: 'Elevação', x: 540, y: 1440, size: 38, weight: 600, shadow: true },
@@ -94,7 +95,7 @@ export const TEMPLATES = [
       { type: 'text', text: thirdLabel(a), x: 700, y: 1500, size: 32, weight: 500, align: 'left', color: 'rgba(255,255,255,0.8)' },
       { type: 'text', field: third(a), x: 700, y: 1565, size: 58, weight: 800, align: 'left' },
       { type: 'route', x: 880, y: 1260, w: 130, h: 130, color: ACCENT, width: 8 },
-      { type: 'text', text: 'RUMO', x: 1010, y: 1660, size: 40, weight: 900, align: 'right', letterSpacing: 6 },
+      { type: 'image', src: LOGO, x: 830, y: 1610, w: 180, h: 105 },
     ],
   },
 ];

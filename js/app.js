@@ -280,7 +280,7 @@ async function openDetail(id) {
   const c = $('#d-route');
   const ctx = c.getContext('2d');
   ctx.clearRect(0, 0, c.width, c.height);
-  drawRoute(ctx, a.points, { x: 30, y: 30, w: c.width - 60, h: c.height - 60 }, { color: '#F2A93B', width: 8 });
+  drawRoute(ctx, a.points, { x: 30, y: 30, w: c.width - 60, h: c.height - 60 }, { color: '#94DD36', width: 8 });
   go('detail');
 }
 
