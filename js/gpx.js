@@ -1,8 +1,11 @@
 // Ler e gerar arquivos GPX.
 
 export function parseGpx(text) {
+  if (!/<gpx[\s>]/i.test(text.slice(0, 5000))) {
+    throw new Error('Esse arquivo não é um GPX. Escolha o arquivo .gpx exportado pelo gravador de GPS.');
+  }
   const doc = new DOMParser().parseFromString(text, 'application/xml');
-  if (doc.querySelector('parsererror')) throw new Error('Arquivo GPX inválido.');
+  if (doc.querySelector('parsererror')) throw new Error('Arquivo GPX inválido ou corrompido.');
   const nodes = [...doc.getElementsByTagName('trkpt')];
   const fallback = nodes.length ? nodes : [...doc.getElementsByTagName('rtept')];
   const name = doc.querySelector('trk > name, metadata > name')?.textContent?.trim() || '';

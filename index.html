@@ -30,7 +30,8 @@
       </div>
       <button type="button" id="btn-start" class="btn-start">Iniciar</button>
       <label class="btn-ghost" for="gpx-input">Importar arquivo GPX</label>
-      <input type="file" id="gpx-input" accept=".gpx,application/gpx+xml,application/xml,text/xml" hidden>
+      <!-- sem "accept": o iPhone não reconhece o tipo .gpx e deixaria o arquivo apagado; o app confere o conteúdo ao abrir -->
+      <input type="file" id="gpx-input" hidden>
     </div>
 
     <h2 class="section-title">Atividades</h2>
