@@ -604,6 +604,7 @@ $('#hello').addEventListener('click', async () => {
 });
 
 const AUTH_MSG = {
+  'auth/unauthorized-domain': 'Login ainda não liberado para este endereço. Avise o responsável pelo Rumo.',
   'auth/too-many-requests': 'Muitas tentativas. Espere um pouco e tente de novo.',
   'auth/network-request-failed': 'Sem internet. Conecte-se para entrar.',
   'auth/popup-closed-by-user': '',
