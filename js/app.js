@@ -4,7 +4,8 @@ import { parseGpx, buildGpx } from './gpx.js';
 import * as store from './store.js';
 import * as f from './format.js';
 import { TEMPLATES, START_TEMPLATE, render, drawRoute } from './templates.js';
-import { phrasesFor, suggestPhrase, suggestStartPhrase, verseOfDay } from './phrases.js';
+import { phrasesFor, suggestPhrase, suggestStartPhrase, verseOfDay, NO_PHRASE } from './phrases.js';
+import * as cloud from './cloud.js';
 import { track, flush } from './analytics.js';
 
 const $ = (s) => document.querySelector(s);
@@ -92,8 +93,8 @@ async function refreshHistory() {
 }
 
 // Soma de km por período (7, 14 e 30 dias, 12 meses e total).
-function renderTotals(list) {
-  $('#totals-box').hidden = list.length === 0;
+function renderTotals(list, box = $('#totals')) {
+  if (box.id === 'totals') $('#totals-box').hidden = list.length === 0;
   const now = Date.now();
   const DAY = 86400000;
   const periods = [
@@ -103,11 +104,10 @@ function renderTotals(list) {
     ['Últimos 12 meses', new Date(new Date().setFullYear(new Date().getFullYear() - 1)).getTime()],
     ['Total', -Infinity],
   ];
-  const box = $('#totals');
   box.innerHTML = '';
   for (const [label, from] of periods) {
     const items = list.filter((a) => a.start >= from);
-    const dist = items.reduce((sum, a) => sum + (a.summary.distance || 0), 0);
+    const dist = items.reduce((sum, a) => sum + ((a.summary ? a.summary.distance : a.distance) || 0), 0);
     const d = document.createElement('div');
     if (label === 'Total') d.className = 'wide';
     d.innerHTML = '<div><div class="label"></div><div class="t-n"></div></div><div class="t-km"></div>';
@@ -227,6 +227,7 @@ $('#btn-finish').addEventListener('click', async () => {
   const a = buildActivity(t, engine);
   await store.saveActivity(a);
   await Tracker.clearSaved();
+  syncCloud([a]);
   track('atividade_salva', usageData(a));
   await openDetail(a.id);
   toast('Atividade salva! Se quiser, dê um título e conte como foi.');
@@ -267,6 +268,7 @@ $('#gpx-input').addEventListener('change', async (ev) => {
     if (engine.distance < 10) throw new Error('O percurso do arquivo está vazio ou muito curto.');
     const a = buildActivity(type, engine, name);
     await store.saveActivity(a);
+    syncCloud([a]);
     track('gpx_importado', usageData(a));
     openDetail(a.id);
   } catch (err) {
@@ -340,6 +342,8 @@ $('#btn-delete').addEventListener('click', async () => {
   ]);
   if (r !== 'yes') return;
   await store.deleteActivity(current.id);
+  cloud.removeActivity(current.id);
+  syncCloud([]);
   current = null;
   await refreshHistory();
   go('home');
@@ -366,7 +370,7 @@ $('#btn-share').addEventListener('click', async () => {
 // ----- frases -----
 // Preenche um seletor de frases (sugerida, grupos, "escrever a minha") e
 // chama onChange(texto) quando a escolha muda ('' = usar a sugerida).
-function phrasePicker(sel, custom, onChange) {
+function phrasePicker(sel, custom, onChange, { allowNone = false } = {}) {
   sel.addEventListener('change', () => {
     custom.hidden = sel.value !== '__custom';
     if (sel.value === '__custom') {
@@ -397,7 +401,9 @@ function phrasePicker(sel, custom, onChange) {
       sel.append(og);
     }
     add(sel, '__custom', '✍️ Escrever a minha…');
+    if (allowNone) add(sel, NO_PHRASE, '🚫 Sem frase');
     if (!chosen) sel.value = '__auto';
+    else if (chosen === NO_PHRASE && allowNone) sel.value = NO_PHRASE;
     else if (known.has(chosen)) sel.value = chosen;
     else {
       sel.value = '__custom';
@@ -411,7 +417,7 @@ const fillPhrases = phrasePicker($('#phrase-select'), $('#phrase-custom'), async
   current.phrase = text || '';
   await store.saveActivity(current);
   await rerenderKeepingSlide();
-});
+}, { allowNone: true });
 
 async function rerenderKeepingSlide() {
   const keep = slideIndex;
@@ -453,7 +459,6 @@ function updateShareUi() {
   [...$('#dots').children].forEach((d, i) => d.classList.toggle('on', i === slideIndex));
   const t = TEMPLATES[slideIndex];
   $('#photo-label').hidden = !t?.needsPhoto;
-  $('#phrase-box').hidden = !t?.usesPhrase;
   $('#share-hint').textContent = t?.transparent
     ? 'Imagem com fundo transparente: cole por cima de qualquer foto nos Stories.'
     : photo
@@ -568,6 +573,115 @@ const usageData = (a) => ({
   minutos: Math.round(a.summary.movingMs / 60000),
 });
 
+// ---------- conta ----------
+async function syncCloud(changed) {
+  if (!cloud.currentUser()) return;
+  const all = await store.listActivities();
+  cloud.syncActivities(changed ?? all, all);
+}
+
+const firstName = (u) => (u?.displayName || '').trim().split(/\s+/)[0];
+
+function updateHello(user) {
+  const h = $('#hello');
+  h.hidden = !user;
+  if (!user) return;
+  const name = firstName(user);
+  h.textContent = name ? `Oi, ${name} 👋` : 'Oi! 👋';
+  const small = document.createElement('small');
+  small.textContent = 'Bora pro rumo de hoje?';
+  h.append(small);
+}
+
+$('#hello').addEventListener('click', async () => {
+  const u = cloud.currentUser();
+  if (!u) return;
+  const r = await ask(`Conectado como ${u.displayName || ''} (${u.email}).`, [
+    { label: 'Fechar', value: 'close', style: 'primary' },
+    { label: 'Sair da conta', value: 'out', style: 'danger' },
+  ]);
+  if (r === 'out') await cloud.logout();
+});
+
+const AUTH_MSG = {
+  'auth/too-many-requests': 'Muitas tentativas. Espere um pouco e tente de novo.',
+  'auth/network-request-failed': 'Sem internet. Conecte-se para entrar.',
+  'auth/popup-closed-by-user': '',
+  'auth/cancelled-popup-request': '',
+};
+const authError = (err) => {
+  const msg = AUTH_MSG[err?.code];
+  if (msg !== '') toast(msg || 'Não foi possível entrar. Tente de novo.');
+};
+
+$('#btn-google').addEventListener('click', () => cloud.signInGoogle().catch(authError));
+
+async function onUser(user) {
+  updateHello(user);
+  $('#btn-admin').hidden = true;
+  if (!user) {
+    if (!tracker) go('login');
+    return;
+  }
+  if ($('#login').classList.contains('active')) {
+    await refreshHistory();
+    go('home');
+  }
+  cloud.saveProfile(user).catch(() => {});
+  syncCloud();
+  $('#btn-admin').hidden = !(await cloud.isAdmin());
+}
+
+// ---------- painel: usuários do Rumo ----------
+$('#btn-admin').addEventListener('click', async () => {
+  go('admin');
+  const ul = $('#admin-list');
+  ul.innerHTML = '';
+  $('#admin-count').textContent = 'Carregando…';
+  try {
+    const users = (await cloud.listUsers()).sort((a, b) => (b.totalKm || 0) - (a.totalKm || 0));
+    $('#admin-count').textContent = users.length === 1 ? '1 usuário' : `${users.length} usuários`;
+    for (const u of users) {
+      const li = document.createElement('li');
+      const b = document.createElement('button');
+      b.innerHTML = '<span class="h-title"></span><span class="h-sub"></span><span class="h-num"></span>';
+      b.querySelector('.h-title').textContent = u.name || '(sem nome)';
+      b.querySelector('.h-sub').textContent = `${u.count === 1 ? '1 atividade' : `${u.count || 0} atividades`} · ${u.email || ''}`;
+      b.querySelector('.h-num').textContent = `${f.km((u.totalKm || 0) * 1000)} km`;
+      b.addEventListener('click', () => openAdminUser(u));
+      li.append(b);
+      ul.append(li);
+    }
+  } catch {
+    $('#admin-count').textContent = 'Não foi possível carregar. Verifique a internet.';
+  }
+});
+
+async function openAdminUser(u) {
+  go('admin-user');
+  $('#au-name').textContent = u.name || '(sem nome)';
+  $('#au-email').textContent = u.email || '';
+  $('#au-totals').innerHTML = '';
+  const ul = $('#au-list');
+  ul.innerHTML = '';
+  try {
+    const acts = (await cloud.userActivities(u.uid)).sort((a, b) => b.start - a.start);
+    renderTotals(acts, $('#au-totals'));
+    for (const a of acts) {
+      const li = document.createElement('li');
+      const d = document.createElement('button');
+      d.innerHTML = '<span class="h-title"></span><span class="h-date"></span><span class="h-num"></span>';
+      d.querySelector('.h-title').textContent = `${f.TYPES[a.type]?.icon || ''} ${f.TYPES[a.type]?.label || ''}`;
+      d.querySelector('.h-date').textContent = `${f.dateLong(a.start)} · ${f.clock(a.movingMs)}`;
+      d.querySelector('.h-num').textContent = `${f.km(a.distance)} km`;
+      li.append(d);
+      ul.append(li);
+    }
+  } catch {
+    toast('Não foi possível carregar. Verifique a internet.');
+  }
+}
+
 // ---------- inicialização ----------
 async function init() {
   if ('serviceWorker' in navigator && location.protocol !== 'file:') {
@@ -582,6 +696,7 @@ async function init() {
   await refreshHistory();
   track('app_aberto', { instalado: matchMedia('(display-mode: standalone)').matches || navigator.standalone === true });
   flush();
+  if (cloud.enabled) cloud.watchUser(onUser);
 
   // Retoma uma gravação que estava em andamento (app fechado ou recarregado).
   const saved = await Tracker.pending();

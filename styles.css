@@ -176,3 +176,18 @@ dialog p { margin: 0 0 18px; line-height: 1.45; }
 .btn-photo { border-color: var(--accent); color: var(--accent); }
 .slide.single { flex: none; width: 72%; align-self: center; }
 .verse span { display: block; font-style: normal; color: var(--accent); font-size: 11px; margin-top: 2px; }
+
+/* Conta */
+.hello { border: 0; background: transparent; text-align: left; padding: 0 2px; font-size: 20px; font-weight: 800; }
+.hello small { display: block; font-size: 12px; font-weight: 500; color: var(--muted); }
+#login { justify-content: center; }
+.login-head { text-align: center; }
+.login-logo { height: 90px; width: auto; }
+.btn-google { display: flex; align-items: center; justify-content: center; gap: 10px; border: 0; border-radius: 999px; background: #fff; color: #1f1f1f; font-weight: 700; padding: 16px; font-size: 17px; }
+.or { display: flex; align-items: center; gap: 10px; color: var(--muted); font-size: 13px; }
+.or::before, .or::after { content: ''; flex: 1; height: 1px; background: var(--surface-2); }
+.segmented.two { grid-template-columns: 1fr 1fr; }
+.login-form { display: flex; flex-direction: column; gap: 12px; }
+.link { border: 0; background: none; color: var(--accent); font-size: 14px; padding: 6px; }
+.history .h-sub { color: var(--muted); font-size: 13px; grid-column: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.phrase-custom[hidden], .login-form [hidden] { display: none; }

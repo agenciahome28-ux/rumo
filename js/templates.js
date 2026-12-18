@@ -56,6 +56,7 @@ export const TEMPLATES = [
     name: 'Números',
     transparent: true,
     layers: (a) => [
+      { type: 'text', field: 'phrase', style: 'italic', weight: 700, wrap: true, shadow: true, x: 540, y: 340, size: 44, maxWidth: 860, maxLines: 2, lineHeight: 54, valign: 'middle' },
       { type: 'text', text: 'Distância', x: 540, y: 470, size: 46, weight: 600, shadow: true },
       { type: 'text', field: 'distance', x: 540, y: 580, size: 120, weight: 800, shadow: true },
       { type: 'text', text: 'Elevação', x: 540, y: 720, size: 46, weight: 600, shadow: true },
@@ -71,7 +72,8 @@ export const TEMPLATES = [
     name: 'Percurso',
     transparent: true,
     layers: (a) => [
-      { type: 'route', x: 190, y: 300, w: 700, h: 900, color: ACCENT, width: 16, shadow: true },
+      { type: 'text', field: 'phrase', style: 'italic', weight: 700, wrap: true, shadow: true, x: 540, y: 220, size: 44, maxWidth: 860, maxLines: 2, lineHeight: 54, valign: 'middle' },
+      { type: 'route', x: 190, y: 330, w: 700, h: 870, color: ACCENT, width: 16, shadow: true },
       { type: 'image', src: LOGO, x: 420, y: 1230, w: 240, h: 140 },
       { type: 'text', text: 'Distância', x: 220, y: 1440, size: 38, weight: 600, shadow: true },
       { type: 'text', field: 'distance', x: 220, y: 1515, size: 64, weight: 800, shadow: true },
@@ -86,7 +88,6 @@ export const TEMPLATES = [
     id: 'frase-topo',
     name: 'Frase · topo',
     transparent: true,
-    usesPhrase: true,
     layers: (a) => [
       { type: 'text', field: 'phrase', x: 540, y: 520, size: 58, weight: 800, style: 'italic', wrap: true, maxWidth: 860, maxLines: 3, lineHeight: 70, valign: 'middle', shadow: true },
       { type: 'rect', x: 500, y: 660, w: 80, h: 8, color: ACCENT },
@@ -99,7 +100,6 @@ export const TEMPLATES = [
     id: 'frase-destaque',
     name: 'Frase · destaque',
     transparent: true,
-    usesPhrase: true,
     layers: (a) => [
       { type: 'route', x: 440, y: 330, w: 200, h: 260, color: ACCENT, width: 10, shadow: true },
       { type: 'text', text: '“', x: 540, y: 790, size: 160, weight: 900, color: ACCENT, font: 'Georgia, "Times New Roman", serif' },
@@ -112,7 +112,6 @@ export const TEMPLATES = [
     id: 'frase-assinatura',
     name: 'Frase · assinatura',
     transparent: true,
-    usesPhrase: true,
     layers: (a) => [
       { type: 'text', field: 'distance', x: 540, y: 520, size: 150, weight: 900, shadow: true },
       { type: 'text', text: 'Distância', x: 540, y: 590, size: 40, weight: 600, shadow: true },
@@ -134,6 +133,7 @@ export const TEMPLATES = [
     layers: (a) => [
       { type: 'photo' },
       { type: 'gradient', y0: 1100, y1: 1920, from: 'rgba(0,0,0,0)', to: 'rgba(0,0,0,0.75)' },
+      { type: 'text', field: 'phrase', style: 'italic', weight: 700, wrap: true, shadow: true, x: 70, y: 1340, size: 40, align: 'left', maxWidth: 780, maxLines: 2, lineHeight: 50, valign: 'bottom' },
       ...statsRow(a, 1420),
       { type: 'route', x: 880, y: 1260, w: 130, h: 130, color: ACCENT, width: 8 },
       { type: 'image', src: LOGO, x: 830, y: 1610, w: 180, h: 105 },
@@ -150,6 +150,7 @@ export const TEMPLATES = [
       { type: 'image', src: LOGO, x: 70, y: 260, w: 180, h: 105 },
       { type: 'route', x: 880, y: 250, w: 130, h: 130, color: ACCENT, width: 8 },
       ...statsRow(a, 470),
+      { type: 'text', field: 'phrase', style: 'italic', weight: 700, wrap: true, shadow: true, x: 70, y: 700, size: 40, align: 'left', maxWidth: 900, maxLines: 2, lineHeight: 50 },
     ],
   },
   {
@@ -170,6 +171,7 @@ export const TEMPLATES = [
       { type: 'text', field: 'duration', x: 840, y: 1075, size: 54, weight: 800 },
       { type: 'text', text: `${thirdLabel(a)}: `, x: 540, y: 1160, size: 32, weight: 500, align: 'right', color: 'rgba(255,255,255,0.8)' },
       { type: 'text', field: third(a), x: 540, y: 1160, size: 32, weight: 700, align: 'left' },
+      { type: 'text', field: 'phrase', style: 'italic', weight: 700, wrap: true, shadow: true, x: 540, y: 1310, size: 44, maxWidth: 880, maxLines: 2, lineHeight: 54 },
     ],
   },
   {
@@ -180,6 +182,7 @@ export const TEMPLATES = [
     layers: (a) => [
       { type: 'photo' },
       { type: 'gradient', y0: 1050, y1: 1920, from: 'rgba(0,0,0,0)', to: 'rgba(0,0,0,0.6)' },
+      { type: 'text', field: 'phrase', style: 'italic', weight: 700, wrap: true, shadow: true, x: 70, y: 1010, size: 40, align: 'left', maxWidth: 900, maxLines: 2, lineHeight: 50, valign: 'bottom' },
       { type: 'route', x: 70, y: 1050, w: 170, h: 170, color: ACCENT, width: 9, shadow: true },
       { type: 'text', field: 'distance', x: 70, y: 1330, size: 92, weight: 800, align: 'left', shadow: true },
       { type: 'text', field: 'duration', x: 70, y: 1400, size: 42, weight: 700, align: 'left', shadow: true },
@@ -327,10 +330,12 @@ function drawText(ctx, L, a) {
     ctx.shadowBlur = 14;
     ctx.shadowOffsetY = 2;
   }
+  if (!txt) return ctx.restore();
   if (L.wrap) {
     const lines = wrapLines(ctx, txt, L.maxWidth || 900, L.maxLines || 3);
     const lh = L.lineHeight || (L.size || 48) * 1.15;
-    const y0 = L.valign === 'middle' ? L.y - ((lines.length - 1) * lh) / 2 : L.y;
+    const up = (lines.length - 1) * lh;
+    const y0 = L.valign === 'middle' ? L.y - up / 2 : L.valign === 'bottom' ? L.y - up : L.y;
     lines.forEach((ln, i) => ctx.fillText(ln, L.x, y0 + i * lh));
     ctx.restore();
     return;

@@ -107,7 +107,8 @@ export function suggestStartPhrase(type, when = Date.now()) {
   return byHour(type, d.getHours()) || pick(type, d.toDateString());
 }
 
-export const phraseOf = (a) => a.phrase || suggestPhrase(a);
+export const NO_PHRASE = '__none';
+export const phraseOf = (a) => (a.phrase === NO_PHRASE ? '' : a.phrase || suggestPhrase(a));
 
 // Versículos curtos para o topo da tela inicial (um por dia).
 const VERSES = [

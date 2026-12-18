@@ -1,6 +1,6 @@
 // Guarda o app no celular para funcionar sem internet.
 // Ao publicar uma nova versão, aumente o número abaixo.
-const VERSION = 'rumo-v7';
+const VERSION = 'rumo-v8';
 const FILES = [
   './',
   'index.html',
@@ -8,6 +8,9 @@ const FILES = [
   'manifest.webmanifest',
   'js/app.js',
   'js/analytics.js',
+  'js/cloud.js',
+  'js/firebase-config.js',
+  'js/vendor/firebase.js',
   'js/engine.js',
   'js/format.js',
   'js/gpx.js',
