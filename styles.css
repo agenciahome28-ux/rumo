@@ -151,3 +151,28 @@ dialog p { margin: 0 0 18px; line-height: 1.45; }
 .dialog-actions button.danger { background: var(--danger); color: #fff; }
 
 .privacy { margin-top: auto; padding-top: 24px; }
+
+.phrase-box { display: flex; flex-direction: column; gap: 14px; }
+.phrase-box[hidden] { display: none; }
+.phrase-select, .phrase-custom {
+  width: 100%; background: var(--surface); color: var(--text); border: 1px solid var(--surface-2);
+  border-radius: 12px; padding: 14px; font: inherit; font-size: 16px; outline: none;
+}
+.phrase-select:focus, .phrase-custom:focus { border-color: var(--accent); }
+
+/* Topo da tela inicial: logo à esquerda, versículo à direita */
+#home .top { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.verse { margin: 4px 0 0; max-width: 55%; text-align: right; font-size: 12px; line-height: 1.35; color: var(--muted); font-style: italic; }
+
+/* Resumo de km por período */
+.totals { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+.totals > div { background: var(--surface); border-radius: 14px; padding: 12px 14px; }
+.totals > div.wide { grid-column: 1 / -1; display: flex; align-items: baseline; justify-content: space-between; }
+.totals .t-km { font-size: 22px; font-weight: 800; }
+.totals .t-km small { font-size: 14px; font-weight: 600; color: var(--muted); }
+.totals .t-n { font-size: 12px; color: var(--muted); }
+
+/* Foto de saída */
+.btn-photo { border-color: var(--accent); color: var(--accent); }
+.slide.single { flex: none; width: 72%; align-self: center; }
+.verse span { display: block; font-style: normal; color: var(--accent); font-size: 11px; margin-top: 2px; }

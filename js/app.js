@@ -3,7 +3,8 @@ import { computeFromPoints } from './engine.js';
 import { parseGpx, buildGpx } from './gpx.js';
 import * as store from './store.js';
 import * as f from './format.js';
-import { TEMPLATES, render, drawRoute } from './templates.js';
+import { TEMPLATES, START_TEMPLATE, render, drawRoute } from './templates.js';
+import { phrasesFor, suggestPhrase, suggestStartPhrase, verseOfDay } from './phrases.js';
 import { track, flush } from './analytics.js';
 
 const $ = (s) => document.querySelector(s);
@@ -75,6 +76,7 @@ async function refreshHistory() {
   const ul = $('#history');
   ul.innerHTML = '';
   $('#history-empty').hidden = list.length > 0;
+  renderTotals(list);
   for (const a of list) {
     const li = document.createElement('li');
     const b = document.createElement('button');
@@ -86,6 +88,33 @@ async function refreshHistory() {
     b.addEventListener('click', () => openDetail(a.id));
     li.append(b);
     ul.append(li);
+  }
+}
+
+// Soma de km por período (7, 14 e 30 dias, 12 meses e total).
+function renderTotals(list) {
+  $('#totals-box').hidden = list.length === 0;
+  const now = Date.now();
+  const DAY = 86400000;
+  const periods = [
+    ['Últimos 7 dias', now - 7 * DAY],
+    ['Últimos 14 dias', now - 14 * DAY],
+    ['Últimos 30 dias', now - 30 * DAY],
+    ['Últimos 12 meses', new Date(new Date().setFullYear(new Date().getFullYear() - 1)).getTime()],
+    ['Total', -Infinity],
+  ];
+  const box = $('#totals');
+  box.innerHTML = '';
+  for (const [label, from] of periods) {
+    const items = list.filter((a) => a.start >= from);
+    const dist = items.reduce((sum, a) => sum + (a.summary.distance || 0), 0);
+    const d = document.createElement('div');
+    if (label === 'Total') d.className = 'wide';
+    d.innerHTML = '<div><div class="label"></div><div class="t-n"></div></div><div class="t-km"></div>';
+    d.querySelector('.label').textContent = label;
+    d.querySelector('.t-n').textContent = items.length === 1 ? '1 atividade' : `${items.length} atividades`;
+    d.querySelector('.t-km').innerHTML = `${f.km(dist)} <small>km</small>`;
+    box.append(d);
   }
 }
 
@@ -330,8 +359,68 @@ let slideIndex = 0;
 
 $('#btn-share').addEventListener('click', async () => {
   go('share');
+  fillPhrases(current.type, suggestPhrase(current), current.phrase);
   await buildCarousel();
 });
+
+// ----- frases -----
+// Preenche um seletor de frases (sugerida, grupos, "escrever a minha") e
+// chama onChange(texto) quando a escolha muda ('' = usar a sugerida).
+function phrasePicker(sel, custom, onChange) {
+  sel.addEventListener('change', () => {
+    custom.hidden = sel.value !== '__custom';
+    if (sel.value === '__custom') {
+      custom.focus();
+      if (custom.value.trim()) onChange(custom.value.trim());
+      return;
+    }
+    onChange(sel.value === '__auto' ? '' : sel.value);
+  });
+  custom.addEventListener('change', () => onChange(custom.value.trim()));
+  return function fill(actType, suggestion, chosen) {
+    sel.innerHTML = '';
+    const add = (parent, value, label) => {
+      const o = document.createElement('option');
+      o.value = value;
+      o.textContent = label;
+      parent.append(o);
+    };
+    add(sel, '__auto', `✨ Sugerida: ${suggestion}`);
+    const known = new Set();
+    for (const g of phrasesFor(actType)) {
+      const og = document.createElement('optgroup');
+      og.label = g.nome;
+      for (const t of g.frases) {
+        add(og, t, t);
+        known.add(t);
+      }
+      sel.append(og);
+    }
+    add(sel, '__custom', '✍️ Escrever a minha…');
+    if (!chosen) sel.value = '__auto';
+    else if (known.has(chosen)) sel.value = chosen;
+    else {
+      sel.value = '__custom';
+      custom.value = chosen;
+    }
+    custom.hidden = sel.value !== '__custom';
+  };
+}
+
+const fillPhrases = phrasePicker($('#phrase-select'), $('#phrase-custom'), async (text) => {
+  current.phrase = text || '';
+  await store.saveActivity(current);
+  await rerenderKeepingSlide();
+});
+
+async function rerenderKeepingSlide() {
+  const keep = slideIndex;
+  await buildCarousel();
+  const car = $('#carousel');
+  car.scrollLeft = keep * (car.firstElementChild.offsetWidth + 14);
+  slideIndex = keep;
+  updateShareUi();
+}
 
 async function buildCarousel() {
   const car = $('#carousel');
@@ -364,6 +453,7 @@ function updateShareUi() {
   [...$('#dots').children].forEach((d, i) => d.classList.toggle('on', i === slideIndex));
   const t = TEMPLATES[slideIndex];
   $('#photo-label').hidden = !t?.needsPhoto;
+  $('#phrase-box').hidden = !t?.usesPhrase;
   $('#share-hint').textContent = t?.transparent
     ? 'Imagem com fundo transparente: cole por cima de qualquer foto nos Stories.'
     : photo
@@ -377,13 +467,7 @@ $('#photo-input').addEventListener('change', async (ev) => {
   if (!file) return;
   try {
     photo = await loadPhoto(file);
-    const keep = slideIndex;
-    await buildCarousel();
-    const car = $('#carousel');
-    const w = car.firstElementChild.offsetWidth + 14;
-    car.scrollLeft = keep * w;
-    slideIndex = keep;
-    updateShareUi();
+    await rerenderKeepingSlide();
   } catch {
     toast('Não foi possível abrir essa foto.');
   }
@@ -431,6 +515,52 @@ async function shareOrDownload(blob, filename) {
   setTimeout(() => URL.revokeObjectURL(url), 10000);
 }
 
+// ---------- foto de saída ----------
+let startPhoto = null;
+let startPhrase = '';
+
+const startActivity = () => ({
+  id: 'saida',
+  type,
+  start: Date.now(),
+  phrase: startPhrase || suggestStartPhrase(type),
+  summary: { distance: 0 },
+  points: [],
+});
+
+const fillStartPhrases = phrasePicker($('#start-phrase-select'), $('#start-phrase-custom'), (text) => {
+  startPhrase = text;
+  renderStart();
+});
+
+function renderStart() {
+  return render(START_TEMPLATE, startActivity(), { photo: startPhoto, canvas: $('#start-canvas'), scale: 0.5 });
+}
+
+$('#start-photo-input').addEventListener('change', async (ev) => {
+  const file = ev.target.files[0];
+  ev.target.value = '';
+  if (!file) return;
+  try {
+    startPhoto = await loadPhoto(file);
+  } catch {
+    toast('Não foi possível abrir essa foto.');
+    return;
+  }
+  if (!$('#start-share').classList.contains('active')) {
+    fillStartPhrases(type, suggestStartPhrase(type), startPhrase);
+    go('start-share');
+  }
+  await renderStart();
+});
+
+$('#btn-start-export').addEventListener('click', async () => {
+  const c = await render(START_TEMPLATE, startActivity(), { photo: startPhoto, scale: 1 });
+  const blob = await new Promise((r) => c.toBlob(r, 'image/jpeg', 0.92));
+  shareOrDownload(blob, `rumo-saida-${new Date().toISOString().slice(0, 10)}.jpg`);
+  track('foto_saida', { tipo: type });
+});
+
 // Só números gerais para o contador de uso (nada de local, título ou percurso).
 const usageData = (a) => ({
   tipo: a.type,
@@ -444,6 +574,11 @@ async function init() {
     navigator.serviceWorker.register('sw.js').catch(() => {});
   }
   if (navigator.storage?.persist) navigator.storage.persist().catch(() => {});
+  const [verse, ref] = verseOfDay().split(' · ');
+  $('#verse').textContent = verse;
+  const r = document.createElement('span');
+  r.textContent = ref;
+  $('#verse').append(r);
   await refreshHistory();
   track('app_aberto', { instalado: matchMedia('(display-mode: standalone)').matches || navigator.standalone === true });
   flush();

@@ -20,6 +20,7 @@
   <section id="home" class="screen active">
     <header class="top">
       <h1 class="brand"><img src="brand/final/logo-branco.png" alt="Rumo"></h1>
+      <p class="verse" id="verse"></p>
     </header>
 
     <div class="start-card">
@@ -29,9 +30,16 @@
         <button type="button" data-type="walk" aria-pressed="false">🚶 Caminhada</button>
       </div>
       <button type="button" id="btn-start" class="btn-start">Iniciar</button>
+      <label class="btn-ghost btn-photo" for="start-photo-input">📸 Foto de saída</label>
+      <input type="file" id="start-photo-input" accept="image/*" hidden>
       <label class="btn-ghost" for="gpx-input">Importar arquivo GPX</label>
       <!-- sem "accept": o iPhone não reconhece o tipo .gpx e deixaria o arquivo apagado; o app confere o conteúdo ao abrir -->
       <input type="file" id="gpx-input" hidden>
+    </div>
+
+    <div id="totals-box" hidden>
+      <h2 class="section-title">Resumo</h2>
+      <div class="totals" id="totals"></div>
     </div>
 
     <h2 class="section-title">Atividades</h2>
@@ -104,10 +112,33 @@
     </header>
     <div class="carousel" id="carousel"></div>
     <div class="dots" id="dots"></div>
+    <div class="phrase-box" id="phrase-box" hidden>
+      <label class="field-label" for="phrase-select">Frase</label>
+      <select id="phrase-select" class="phrase-select"></select>
+      <input id="phrase-custom" class="phrase-custom" maxlength="70" placeholder="Escreva a sua frase" hidden>
+    </div>
     <label class="btn-ghost" for="photo-input" id="photo-label">Escolher foto</label>
     <input type="file" id="photo-input" accept="image/*" hidden>
     <button type="button" id="btn-export" class="btn-primary">Salvar / Compartilhar imagem</button>
     <p class="muted center small" id="share-hint"></p>
+  </section>
+
+  <!-- Foto de saída -->
+  <section id="start-share" class="screen">
+    <header class="top">
+      <button type="button" class="btn-back" data-go="home" aria-label="Voltar">‹</button>
+      <span class="top-title">Foto de saída</span>
+      <span></span>
+    </header>
+    <div class="slide single"><canvas id="start-canvas"></canvas></div>
+    <div class="phrase-box">
+      <label class="field-label" for="start-phrase-select">Frase</label>
+      <select id="start-phrase-select" class="phrase-select"></select>
+      <input id="start-phrase-custom" class="phrase-custom" maxlength="70" placeholder="Escreva a sua frase" hidden>
+    </div>
+    <label class="btn-ghost" for="start-photo-input">Trocar foto</label>
+    <button type="button" id="btn-start-export" class="btn-primary">Compartilhar</button>
+    <p class="muted center small">Escolha Instagram (Stories) ou WhatsApp (Status) na lista que abrir.</p>
   </section>
 
   <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
