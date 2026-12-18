@@ -617,6 +617,8 @@ const authError = (err) => {
 
 $('#btn-google').addEventListener('click', () => cloud.signInGoogle().catch(authError));
 
+let admin = false;
+
 async function onUser(user) {
   updateHello(user);
   $('#btn-admin').hidden = true;
@@ -628,28 +630,36 @@ async function onUser(user) {
     await refreshHistory();
     go('home');
   }
+  $('#btn-admin').hidden = false;
   cloud.saveProfile(user).catch(() => {});
   syncCloud();
-  $('#btn-admin').hidden = !(await cloud.isAdmin());
+  admin = await cloud.isAdmin();
 }
 
-// ---------- painel: usuários do Rumo ----------
+// ---------- Comunidade Rumo ----------
 $('#btn-admin').addEventListener('click', async () => {
   go('admin');
   const ul = $('#admin-list');
   ul.innerHTML = '';
   $('#admin-count').textContent = 'Carregando…';
   try {
-    const users = (await cloud.listUsers()).sort((a, b) => (b.totalKm || 0) - (a.totalKm || 0));
-    $('#admin-count').textContent = users.length === 1 ? '1 usuário' : `${users.length} usuários`;
+    const me = cloud.currentUser()?.uid;
+    // Quem pedalou/correu por último aparece primeiro.
+    const users = (await cloud.listUsers({ owner: admin })).sort((a, b) => (b.last?.start || 0) - (a.last?.start || 0));
+    $('#admin-count').textContent = users.length === 1 ? '1 pessoa no Rumo' : `${users.length} pessoas no Rumo`;
     for (const u of users) {
       const li = document.createElement('li');
-      const b = document.createElement('button');
-      b.innerHTML = '<span class="h-title"></span><span class="h-sub"></span><span class="h-num"></span>';
-      b.querySelector('.h-title').textContent = u.name || '(sem nome)';
-      b.querySelector('.h-sub').textContent = `${u.count === 1 ? '1 atividade' : `${u.count || 0} atividades`} · ${u.email || ''}`;
-      b.querySelector('.h-num').textContent = `${f.km((u.totalKm || 0) * 1000)} km`;
-      b.addEventListener('click', () => openAdminUser(u));
+      const b = document.createElement(admin ? 'button' : 'div');
+      b.className = 'person';
+      b.innerHTML = '<span class="avatar"></span><span class="h-title"></span><span class="h-sub"></span><span class="h-num"></span>';
+      setAvatar(b.querySelector('.avatar'), u);
+      b.querySelector('.h-title').textContent = (u.name || '(sem nome)') + (u.uid === me ? ' (você)' : '');
+      const label = u.last ? `Última ${(f.TYPES[u.last.type]?.label || 'atividade').toLowerCase()}` : 'Nenhuma atividade ainda';
+      b.querySelector('.h-sub').textContent = admin
+        ? `${label} · total ${f.km((u.totalKm || 0) * 1000)} km · ${u.email || ''}`
+        : label;
+      b.querySelector('.h-num').textContent = u.last ? `${f.TYPES[u.last.type]?.icon || ''} ${f.km(u.last.km * 1000)} km` : '—';
+      if (admin) b.addEventListener('click', () => openAdminUser(u));
       li.append(b);
       ul.append(li);
     }
@@ -657,6 +667,16 @@ $('#btn-admin').addEventListener('click', async () => {
     $('#admin-count').textContent = 'Não foi possível carregar. Verifique a internet.';
   }
 });
+
+function setAvatar(el, u) {
+  el.textContent = (u.name || '?').trim().charAt(0).toUpperCase();
+  if (!u.photo) return;
+  const img = new Image();
+  img.referrerPolicy = 'no-referrer'; // a foto do Google não carrega com referer de outro site
+  img.alt = '';
+  img.onload = () => el.replaceChildren(img);
+  img.src = u.photo;
+}
 
 async function openAdminUser(u) {
   go('admin-user');

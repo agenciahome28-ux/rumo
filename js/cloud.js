@@ -53,13 +53,24 @@ export async function logout() {
   await fb.signOut(auth);
 }
 
-export async function saveProfile(user, name) {
+// Perfil público (comunidade): foto do Google, nome e km da última atividade.
+// E-mail e totais ficam em "private", que só a própria pessoa e o dono
+// do Rumo podem ler. As atividades também só a pessoa e o dono leem.
+const publicProfile = (user) => ({
+  name: user.displayName || '',
+  photo: user.photoURL || '',
+  email: fb.deleteField(),
+  totalKm: fb.deleteField(),
+  count: fb.deleteField(),
+  lastSeen: fb.serverTimestamp(),
+});
+
+const privateProfile = (user) => ({ name: user.displayName || '', email: user.email || '' });
+
+export async function saveProfile(user) {
   await load();
-  await fb.setDoc(
-    fb.doc(db, 'users', user.uid),
-    { name: name || user.displayName || '', email: user.email || '', lastSeen: fb.serverTimestamp() },
-    { merge: true }
-  );
+  await fb.setDoc(fb.doc(db, 'users', user.uid), publicProfile(user), { merge: true });
+  await fb.setDoc(fb.doc(db, 'private', user.uid), privateProfile(user), { merge: true });
 }
 
 const resumo = (a) => ({
@@ -79,12 +90,19 @@ export async function syncActivities(changed, all) {
     const batch = fb.writeBatch(db);
     for (const a of changed.slice(i, i + 400)) batch.set(fb.doc(db, 'users', user.uid, 'activities', a.id), resumo(a));
     if (i === 0) {
+      const last = all.reduce((m, a) => (!m || a.start > m.start ? a : m), null);
       batch.set(
         fb.doc(db, 'users', user.uid),
         {
-          name: user.displayName || '',
-          email: user.email || '',
-          lastSeen: fb.serverTimestamp(),
+          ...publicProfile(user),
+          last: last ? { km: Math.round(last.summary.distance / 100) / 10, type: last.type, start: last.start } : null,
+        },
+        { merge: true }
+      );
+      batch.set(
+        fb.doc(db, 'private', user.uid),
+        {
+          ...privateProfile(user),
           totalKm: Math.round(all.reduce((s, a) => s + (a.summary.distance || 0), 0) / 100) / 10,
           count: all.length,
         },
@@ -101,22 +119,29 @@ export async function removeActivity(id) {
   fb.deleteDoc(fb.doc(db, 'users', user.uid, 'activities', id)).catch(() => {});
 }
 
-// ---------- painel do dono do app ----------
-// As regras do Firestore só deixam o dono listar os usuários; para os
-// outros a consulta é recusada e o painel não aparece.
+// ---------- comunidade ----------
+// Todo mundo logado vê foto, nome e km da última atividade de quem usa o Rumo.
+// Só o dono do app consegue ler os e-mails (coleção "private").
 export async function isAdmin() {
   if (!currentUser()) return false;
   try {
-    await fb.getDocsFromServer(fb.query(fb.collection(db, 'users'), fb.limit(1)));
+    await fb.getDocsFromServer(fb.query(fb.collection(db, 'private'), fb.limit(2)));
     return true;
   } catch {
     return false;
   }
 }
 
-export async function listUsers() {
+// Lista da comunidade. Para o dono, junta e-mail e totais de cada pessoa.
+export async function listUsers({ owner = false } = {}) {
   const snap = await fb.getDocsFromServer(fb.collection(db, 'users'));
-  return snap.docs.map((d) => ({ uid: d.id, ...d.data() }));
+  const users = snap.docs.map((d) => ({ uid: d.id, name: d.data().name, photo: d.data().photo || '', last: d.data().last || null }));
+  if (owner) {
+    const priv = await fb.getDocsFromServer(fb.collection(db, 'private'));
+    const extra = Object.fromEntries(priv.docs.map((d) => [d.id, d.data()]));
+    for (const u of users) Object.assign(u, { email: '', totalKm: 0, count: 0, ...extra[u.uid], name: u.name, photo: u.photo });
+  }
+  return users;
 }
 
 export async function userActivities(uid) {
